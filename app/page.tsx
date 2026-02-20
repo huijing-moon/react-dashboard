@@ -1,65 +1,66 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { mockEmployees } from "@/data/mockData";
+import { Employee } from "@/types/employee";
+import DataTable from "@/components/DataTable";
+import ChartPanel from "@/components/ChartPanel";
 
 export default function Home() {
+  const [employees, setEmployees] = useState<Employee[]>(mockEmployees);
+
+  const stats = {
+    total: employees.length,
+    active: employees.filter((e) => e.status === "active").length,
+    avgSalary: Math.round(
+        employees.reduce((s, e) => s + e.salary, 0) / employees.length / 10000
+    ),
+    avgPerformance: Math.round(
+        employees.reduce((s, e) => s + e.performance, 0) / employees.length
+    ),
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+      <main className="min-h-screen bg-slate-50 p-8">
+        <h1 className="text-3xl font-bold text-slate-800 mb-2">
+          직원 관리 대시보드
+        </h1>
+        <p className="text-slate-500 mb-8">
+          Next.js · TypeScript · Tabulator · Recharts
+        </p>
+
+        {/* 통계 카드 */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {[
+            { label: "전체 직원", value: `${stats.total}명`, color: "bg-indigo-500" },
+            { label: "재직 중", value: `${stats.active}명`, color: "bg-emerald-500" },
+            { label: "평균 급여", value: `${stats.avgSalary}만원`, color: "bg-sky-500" },
+            { label: "평균 성과", value: `${stats.avgPerformance}점`, color: "bg-amber-500" },
+          ].map((card) => (
+              <div
+                  key={card.label}
+                  className="bg-white rounded-2xl shadow-lg p-5 flex items-center gap-4"
+              >
+                <div
+                    className={`w-12 h-12 ${card.color} rounded-xl flex items-center justify-center text-white text-xl font-bold`}
+                >
+                  {card.value[0]}
+                </div>
+                <div>
+                  <p className="text-slate-400 text-xs">{card.label}</p>
+                  <p className="text-slate-800 text-lg font-bold">{card.value}</p>
+                </div>
+              </div>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* 차트 */}
+        <div className="mb-8">
+          <ChartPanel data={employees} />
         </div>
+
+        {/* Tabulator 테이블 */}
+        <DataTable data={employees} onDataChange={setEmployees} />
       </main>
-    </div>
   );
 }
