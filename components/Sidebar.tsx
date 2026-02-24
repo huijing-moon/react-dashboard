@@ -9,6 +9,8 @@ const menus = [
     { id: "dashboard", icon: "📊", label: "대시보드" },
     { id: "employees", icon: "👥", label: "직원 관리" },
     { id: "analytics", icon: "📈", label: "분석" },
+    { id: "upload", icon: "📂", label: "엑셀 업로드" },
+    { id: "editor", icon: "✏️", label: "에디터" },
 ];
 
 export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
